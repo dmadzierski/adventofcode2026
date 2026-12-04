@@ -2,40 +2,42 @@ package ex4
 
 import java.io.File
 
-val possibleColors = "roygbv".toCharArray()
-
 fun main() {
     val lines = File("input/ex4/ex4.txt").useLines { lines -> lines.toList() }
     var sum = 0
     for (line in lines) {
-        sum += solve(line)
+        val res = solve(line)
+        println("$line: $res: ${res.length}")
+        sum += res.length
     }
     println(sum)
-
-
 }
 
-private fun solve(line: String, sequence: String = ""): Int {
-    if (sequence.isEmpty()) for (color in possibleColors) solve(line, sequence + color)
-    if (match(line, sequence))
-        return sequence.length
-    else {
-        for (color in possibleColors)
-            return solve(line, sequence + color)
-    }
-    return -1
-}
-
-private fun match(line: String, sequence: String): Boolean {
-    for (step in 0..(line.length / sequence.length) + 1) {
-        val shift = step + sequence.length
-        for (i in sequence.indices) {
-
-            val currentChar = line[shift + i]
-            if (currentChar != '?' && currentChar != sequence[i])
-                return false
+private fun solve(line: String): String {
+    var expectedSequence = CharArray(0)
+    while (true) {
+        expectedSequence = CharArray(expectedSequence.size + 1) { '?' }
+        var ok = true
+        lineSectionFor@ for (lineSection in 0..line.length / expectedSequence.size + 1) {
+            for (sequenceIndex in 0..<expectedSequence.size) {
+                if ((expectedSequence.size * lineSection) + sequenceIndex >= line.length)
+                    continue
+                if (line[(expectedSequence.size * lineSection) + sequenceIndex].toString() == "?") {
+                    continue
+                }
+                if (expectedSequence[sequenceIndex].toString() != "?" &&
+                    line[(expectedSequence.size * lineSection) + sequenceIndex].toString() != expectedSequence[sequenceIndex].toString()
+                ) {
+                    ok = false
+                    break@lineSectionFor
+                } else if (expectedSequence[sequenceIndex].toString() == "?" && line[(expectedSequence.size * lineSection) + sequenceIndex].toString() != "?") {
+                    expectedSequence[sequenceIndex] = line[(expectedSequence.size * lineSection) + sequenceIndex]
+                }
+            }
         }
+        if (ok) {
+            return String(expectedSequence)
+        }
+        if ((expectedSequence.size + 1) == line.length) return line
     }
-    return true;
 }
-
